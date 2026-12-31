@@ -1,0 +1,4 @@
+{
+  "name": "agent-mesh",
+  "description": "Multi-agent orchestration plugin for Antigravity providing supervisor (2-tier) and domain-mesh (3-tier) workflows, persistent agent registry, model pinning (including Opus adversarial review), and completion up-reporting via agent-ctl."
+}
