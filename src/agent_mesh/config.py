@@ -41,7 +41,7 @@ DEFAULT_MODELS: dict[str, str] = {
     "domain-expert": "gemini-4-neon-medium",
     "research": "gemini-helium-medium",
     "build": "gemini-helium-medium",
-    "review": "claude-opus-5-5-high",
+    "review": "claude-opus-5-5-medium",
 }
 
 STATE_DIR_NAME = ".agent-mesh"

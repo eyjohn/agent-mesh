@@ -44,9 +44,9 @@ class FakeCtl(AgentCtl):
                 remaining_fraction=0.85,
             ),
             ModelInfo(
-                id="claude-opus-5-5-high",
-                label="Claude Opus 5.5 High",
-                model_enum="MODEL_PLACEHOLDER_M402",
+                id="claude-opus-5-5-medium",
+                label="Claude Opus 5.5 Medium",
+                model_enum="MODEL_PLACEHOLDER_M401",
                 remaining_fraction=0.75,
                 reset_time="2027-01-01T05:00:00Z",
             ),
@@ -809,25 +809,25 @@ def test_quota_preflight_and_runtime_abort(tmp_path: Path) -> None:
     # 1. Pre-flight abort when quota is 0.0%
     ctl.models = [
         ModelInfo(
-            id="claude-opus-5-5-high",
-            label="Claude Opus 5.5 High",
-            model_enum="MODEL_PLACEHOLDER_M402",
+            id="claude-opus-5-5-medium",
+            label="Claude Opus 5.5 Medium",
+            model_enum="MODEL_PLACEHOLDER_M401",
             remaining_fraction=0.0,
             reset_time="2027-01-01T06:00:00Z",
         )
     ]
     with pytest.raises(QuotaExhaustedError) as exc_info:
         svc.spawn("review", "review code", parent="c-sup")
-    assert exc_info.value.model == "claude-opus-5-5-high"
+    assert exc_info.value.model == "claude-opus-5-5-medium"
     assert exc_info.value.reset_at == "2027-01-01T06:00:00Z"
     assert not [c for c in ctl.calls if c[0] == "new_conversation"]
 
     # 2. Runtime spawn quota error aborts run and marks quota_exhausted
     ctl.models = [
         ModelInfo(
-            id="claude-opus-5-5-high",
-            label="Claude Opus 5.5 High",
-            model_enum="MODEL_PLACEHOLDER_M402",
+            id="claude-opus-5-5-medium",
+            label="Claude Opus 5.5 Medium",
+            model_enum="MODEL_PLACEHOLDER_M401",
             remaining_fraction=0.2,
             reset_time="2027-01-01T06:00:00Z",
         )
@@ -935,9 +935,9 @@ def test_cli_json_all_five_verbs_and_exit_codes(
     # Quota exhausted returns exit code 3 + JSON payload
     ctl.models = [
         ModelInfo(
-            id="claude-opus-5-5-high",
-            label="Claude Opus 5.5 High",
-            model_enum="MODEL_PLACEHOLDER_M402",
+            id="claude-opus-5-5-medium",
+            label="Claude Opus 5.5 Medium",
+            model_enum="MODEL_PLACEHOLDER_M401",
             remaining_fraction=0.0,
             reset_time="2027-01-01T08:00:00Z",
         )

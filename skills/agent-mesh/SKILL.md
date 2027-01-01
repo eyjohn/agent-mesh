@@ -12,7 +12,7 @@ State lives per workspace in `.agent-mesh/` (gitignored), indexed by `conversati
 
 - **2-tier (`supervisor`):** persistent `supervisor` → task-bound `research`, `build`, `review`.
 - **3-tier (`domain-mesh`):** persistent `orchestrator` ↔ peer-mesh `domain-expert`s → strict-tree leaves (`research`, `build`, `review`).
-- **Default models:** `supervisor`/`domain-expert` → `gemini-4-neon-medium`; `orchestrator`/`research`/`build` → `gemini-helium-medium`; `review` → `claude-opus-5-5-high`.
+- **Default models:** `supervisor`/`domain-expert` → `gemini-4-neon-medium`; `orchestrator`/`research`/`build` → `gemini-helium-medium`; `review` → `claude-opus-5-5-medium`.
 
 ## Commands
 
