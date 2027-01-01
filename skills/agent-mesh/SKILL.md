@@ -44,5 +44,6 @@ Useful flags on `spawn`/`send`: `--model <id>`, `--title <t>`, `--workspace <dir
 - **Comms:** `domain-expert`s may `send` to peers; only a leaf's `parent` may `send` to it; children use `send parent` for non-blocking `--system` updates.
 - **Soft non-mutating:** non-`build` roles avoid persisting/committing repo edits; temporary setup/config or scratch checks to validate findings are fine.
 - **Artifacts:** persistent roles (`orchestrator`, `supervisor`, `domain-expert`) maintain concise docs/artifacts as decisions evolve; `.agent-mesh/` tracks identity/state only.
+- **State hygiene:** ensure `.agent-mesh/` is listed in `.gitignore` in git repos (local conversation state is per-host/user, not shared).
 - **Cleanup:** `close` finished task-bound convos (use `--tree` on a `domain-expert` to close its leaves too).
 - **Quota expiry:** pre-flight and runtime quota exhaustion auto-cancel the run and exit `3` with model + reset time.

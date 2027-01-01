@@ -315,26 +315,10 @@ def test_state_dir_discovery_layering_and_gitignore_hint(
     monkeypatch.setenv("AGENT_MESH_STATE", str(override_dir))
     assert resolve_state_dir(sub) == override_dir
 
-    # Gitignore hint on first creation inside unignored git repo
-    git_repo = tmp_path / "git-repo"
-    git_repo.mkdir()
-    subprocess.run(["git", "init"], cwd=git_repo, check=True, capture_output=True)
-    new_state = git_repo / ".agent-mesh"
+    # ensure_state_dir creates quietly (gitignore guidance lives in SKILL.md)
+    new_state = tmp_path / "fresh" / ".agent-mesh"
     assert ensure_state_dir(new_state) is True
-    err = capsys.readouterr().err
-    assert "Note: consider adding .agent-mesh/ to .gitignore" in err
-    assert not (git_repo / ".gitignore").exists()
-
-    # Second call does not re-warn
     assert ensure_state_dir(new_state) is False
-    assert capsys.readouterr().err == ""
-
-    # Ignored .agent-mesh emits no warning
-    git_repo2 = tmp_path / "git-repo-ignored"
-    git_repo2.mkdir()
-    subprocess.run(["git", "init"], cwd=git_repo2, check=True, capture_output=True)
-    (git_repo2 / ".gitignore").write_text(".agent-mesh/\n", encoding="utf-8")
-    assert ensure_state_dir(git_repo2 / ".agent-mesh") is True
     assert capsys.readouterr().err == ""
 
 

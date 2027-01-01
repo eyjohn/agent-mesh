@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -62,38 +60,10 @@ def resolve_state_dir(cwd: Path | str | None = None) -> Path:
     return start / STATE_DIR_NAME
 
 
-def _maybe_warn_gitignore(state_dir: Path) -> None:
-    parent = state_dir.parent
-    if not parent.is_dir():
-        return
-    try:
-        rev = subprocess.run(
-            ["git", "rev-parse", "--is-inside-work-tree"],
-            cwd=parent,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if rev.returncode != 0 or rev.stdout.strip() != "true":
-            return
-        ign = subprocess.run(
-            ["git", "check-ignore", "-q", str(state_dir)],
-            cwd=parent,
-            capture_output=True,
-            check=False,
-        )
-        if ign.returncode != 0:
-            print("Note: consider adding .agent-mesh/ to .gitignore", file=sys.stderr)
-    except OSError:
-        return
-
-
 def ensure_state_dir(state_dir: Path) -> bool:
-    """Create state_dir if missing; warn on stderr if unignored inside a git work tree."""
+    """Create state_dir if missing; return True when newly created."""
     existed = state_dir.exists()
     state_dir.mkdir(parents=True, exist_ok=True)
-    if not existed:
-        _maybe_warn_gitignore(state_dir)
     return not existed
 
 
