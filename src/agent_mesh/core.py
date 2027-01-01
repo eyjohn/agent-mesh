@@ -46,8 +46,6 @@ def _format_title(role: str, title: str | None, prompt: str) -> str:
     label = ROLE_LABELS.get(role, role)
     explicit = (title or "").strip()
     if explicit:
-        if explicit.lower() in (role.lower(), label.lower()):
-            return f"[{label}]"
         return f"[{label}] {explicit}"
     summary = _short_summary(prompt)
     if summary:

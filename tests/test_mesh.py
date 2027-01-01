@@ -498,7 +498,7 @@ def test_spawn_blocking_midflight_persistence_and_topology(
     # Spawning root role (orchestrator) from unregistered launcher does NOT create phantom supervisor
     monkeypatch.setenv("ANTIGRAVITY_CONVERSATION_ID", "launcher-conv-0000")
     orch_spawn = svc.spawn("orchestrator", "Coordinate", title="Orchestrator")
-    assert ctl.calls[-1][1]["title"] == "[orch]"
+    assert ctl.calls[-1][1]["title"] == "[orch] Orchestrator"
     assert ctl.calls[-1][1]["model"] == "gemini-helium-medium"
     assert orch_spawn["agent"]["parent"] is None
     assert reg.get("launcher-conv-0000") is None
