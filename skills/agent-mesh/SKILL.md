@@ -41,6 +41,7 @@ Useful flags on `spawn`/`send`: `--model <id>`, `--title <t>`, `--workspace <dir
 
 ## Rules
 
+- **Auto-root & retitling:** if no active root (`orchestrator`/`supervisor`) exists in `.agent-mesh/`, the first `spawn` of a child auto-registers the calling conversation as root (`orchestrator` for `domain-expert`, else `supervisor`) and retitles it with `[orch]` / `[super]`. If an active root already exists, unregistered callers cannot auto-register a second root (spawn from the active root or pass `--parent` / `--force`). Spawning `orchestrator`/`supervisor` directly creates a standalone root (`parent=None`).
 - **Comms:** `domain-expert`s may `send` to peers; only a leaf's `parent` may `send` to it; children use `send parent` for non-blocking `--system` updates.
 - **Soft non-mutating:** non-`build` roles avoid persisting/committing repo edits; temporary setup/config or scratch checks to validate findings are fine.
 - **Artifacts:** persistent roles (`orchestrator`, `supervisor`, `domain-expert`) maintain concise docs/artifacts as decisions evolve; `.agent-mesh/` tracks identity/state only.

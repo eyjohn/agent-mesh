@@ -224,16 +224,51 @@ class MeshService:
                 )
             parent_conv_id = caller_rec.conversation_id
         elif caller_input is not None:
+            existing_roots = [
+                r
+                for r in self.registry.list_agents(include_archived=False)
+                if r.role in ("orchestrator", "supervisor")
+            ]
+            if existing_roots and not force:
+                existing = existing_roots[0]
+                raise ValidationError(
+                    f"Active root already exists ({existing.conversation_id}, {existing.role}); "
+                    "spawn from that conversation or pass --parent / --force"
+                )
             parent_conv_id = caller_input
             now_root = utc_now_iso()
             root_role = "orchestrator" if role == "domain-expert" else "supervisor"
+            root_label = ROLE_LABELS.get(root_role, root_role)
+            existing_title = ""
+            try:
+                for item in self.ctl.list_conversations(
+                    all_workspaces=True, include_archived=False, limit=0
+                ):
+                    if item.get("conversation_id") == parent_conv_id:
+                        raw_t = item.get("title")
+                        if isinstance(raw_t, str):
+                            existing_title = raw_t.strip()
+                        break
+            except (CtlError, OSError):
+                existing_title = ""
+            prefix = f"[{root_label}]"
+            if existing_title.lower().startswith(prefix.lower()):
+                root_title = existing_title
+            elif existing_title:
+                root_title = f"{prefix} {existing_title}"
+            else:
+                root_title = prefix
+            try:
+                self.ctl.rename(parent_conv_id, root_title)
+            except (CtlError, OSError):
+                pass
             auto_root_rec = AgentRecord(
                 conversation_id=parent_conv_id,
                 role=root_role,
                 parent=None,
                 model="",
                 workspace=os.getcwd(),
-                title="",
+                title=root_title,
                 status="running",
                 created_at=now_root,
                 updated_at=now_root,

@@ -247,6 +247,10 @@ class FakeCtl(AgentCtl):
         self.calls.append(("cancel", {"conversation_id": conversation_id}))
         return CtlResult(conversation_id=conversation_id, text="", exit_code=0, raw={})
 
+    def rename(self, conversation_id: str, title: str) -> CtlResult:
+        self.calls.append(("rename", {"conversation_id": conversation_id, "title": title}))
+        return CtlResult(conversation_id=conversation_id, text="", exit_code=0, raw={})
+
     def get_models(self) -> list[ModelInfo]:
         return list(self.models)
 
@@ -442,16 +446,18 @@ def test_spawn_blocking_midflight_persistence_and_topology(
     assert midflight_seen == [("running", "supervisor")]
     assert reg.resolve(child_cid).status == "idle"
 
-    # Auto-registered root caller as supervisor
+    # Auto-registered root caller as supervisor and retitled with [super]
     root_rec = reg.resolve("root-sup-1234")
     assert root_rec.role == "supervisor"
     assert root_rec.parent is None
     assert root_rec.model == ""
-    assert root_rec.title == ""
+    assert root_rec.title == "[super]"
     assert root_rec.status == "running"
+    assert ("rename", {"conversation_id": "root-sup-1234", "title": "[super]"}) in ctl.calls
 
     # Always blocks with cancel_on_interrupt=True, minimal <mesh_context> and title
-    _, kwargs = ctl.calls[0]
+    new_calls = [c for c in ctl.calls if c[0] == "new_conversation"]
+    _, kwargs = new_calls[0]
     assert kwargs["wait"] is True
     assert kwargs["cancel_on_interrupt"] is True
     assert kwargs["agent"] == "research"
@@ -471,11 +477,19 @@ def test_spawn_blocking_midflight_persistence_and_topology(
     assert ctl.calls[-1][1]["wait"] is True
     assert ctl.calls[-1][1]["cancel_on_interrupt"] is True
 
-    # Spawning domain-expert from a fresh caller auto-registers caller as orchestrator
+    # Unregistered caller cannot auto-register a second root while an active root exists
     monkeypatch.setenv("ANTIGRAVITY_CONVERSATION_ID", "root-orch-9999")
+    with pytest.raises(ValidationError):
+        svc.spawn("domain-expert", "Own auth domain", title="Auth")
+
+    # Closing existing root allows a fresh caller to auto-register as orchestrator (retitling hub title)
+    svc.close("root-sup-1234", tree=True)
+    ctl.conversations = [{"conversation_id": "root-orch-9999", "title": "My Project"}]
     svc.spawn("domain-expert", "Own auth domain", title="Auth")
     orch_rec = reg.resolve("root-orch-9999")
     assert orch_rec.role == "orchestrator"
+    assert orch_rec.title == "[orch] My Project"
+    assert ("rename", {"conversation_id": "root-orch-9999", "title": "[orch] My Project"}) in ctl.calls
     assert ctl.calls[-1][1]["title"] == "[expert] Auth"
     assert ctl.calls[-1][1]["model"] == DEFAULT_MODELS["domain-expert"]
 
