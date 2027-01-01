@@ -305,7 +305,7 @@ def test_state_dir_discovery_layering_and_gitignore_hint(
     assert cfg.state_dir == ws_state.resolve()
     assert cfg.model_for("research") == "gemini-4-neon-low"
     assert cfg.model_for("review") == "claude-opus-5-5-high"
-    assert cfg.model_for("impl") == DEFAULT_MODELS["impl"]
+    assert cfg.model_for("build") == DEFAULT_MODELS["build"]
     assert not hasattr(cfg, "default_heartbeat_sec")
     assert cfg.agent_ctl_bin == "/usr/local/bin/agent-ctl"
     assert cfg.hub_config == "~/.gemini/antigravity/daemon/hub_1.json"
@@ -379,18 +379,18 @@ def test_registry_prefix_resolution_ambiguity_legacy_keys_and_tree(tmp_path: Pat
             parent="abcd1111-root",
             model="gemini-4-neon-medium",
             workspace=str(tmp_path),
-            title="[mesh:domain-expert] Auth",
+            title="[expert] Auth",
             status="idle",
             created_at=now,
             updated_at=now,
         ),
         AgentRecord(
             conversation_id="efgh3333-leaf",
-            role="impl",
+            role="build",
             parent="abcd2222-expert",
             model="gemini-helium-medium",
             workspace=str(tmp_path),
-            title="[mesh:impl] Fix",
+            title="[build] Fix",
             status="idle",
             created_at=now,
             updated_at=now,
@@ -401,7 +401,7 @@ def test_registry_prefix_resolution_ambiguity_legacy_keys_and_tree(tmp_path: Pat
             parent="abcd1111-root",
             model="claude-opus-5-5-high",
             workspace=str(tmp_path),
-            title="[mesh:review] Old",
+            title="[review] Old",
             status="archived",
             created_at=now,
             updated_at=now,
@@ -472,7 +472,7 @@ def test_spawn_blocking_midflight_persistence_and_topology(
     assert kwargs["cancel_on_interrupt"] is True
     assert kwargs["agent"] == "research"
     assert kwargs["model"] == DEFAULT_MODELS["research"]
-    assert kwargs["title"].startswith("[mesh:research] ")
+    assert kwargs["title"].startswith("[research] ")
     assert len(kwargs["title"].split("] ", 1)[1]) <= 60
     assert kwargs["prompt"].startswith(
         "<mesh_context>\nrole: research\nparent: root-sup-1234\n</mesh_context>\n\n"
@@ -480,9 +480,9 @@ def test_spawn_blocking_midflight_persistence_and_topology(
 
     # Leaf cannot spawn without --force
     with pytest.raises(CommsPolicyError):
-        svc.spawn("impl", "hack", parent=child_cid[:8])
+        svc.spawn("build", "hack", parent=child_cid[:8])
     ctl.on_new_midflight = None
-    res_forced = svc.spawn("impl", "forced child", parent=child_cid[:8], force=True)
+    res_forced = svc.spawn("build", "forced child", parent=child_cid[:8], force=True)
     assert res_forced["status"] == "idle"
     assert ctl.calls[-1][1]["wait"] is True
     assert ctl.calls[-1][1]["cancel_on_interrupt"] is True
@@ -492,8 +492,12 @@ def test_spawn_blocking_midflight_persistence_and_topology(
     svc.spawn("domain-expert", "Own auth domain", title="Auth")
     orch_rec = reg.resolve("root-orch-9999")
     assert orch_rec.role == "orchestrator"
-    assert ctl.calls[-1][1]["title"] == "[mesh:domain-expert] Auth"
+    assert ctl.calls[-1][1]["title"] == "[expert] Auth"
     assert ctl.calls[-1][1]["model"] == DEFAULT_MODELS["domain-expert"]
+
+    svc.spawn("orchestrator", "Coordinate", parent="root-orch-9999", title="Orchestrator")
+    assert ctl.calls[-1][1]["title"] == "[orch]"
+    assert ctl.calls[-1][1]["model"] == "gemini-helium-medium"
 
 
 def test_send_child_to_parent_nonblocking_vs_parent_to_child_and_peer_blocking(
@@ -591,7 +595,7 @@ def test_stop_tree_close_tree_and_status_sync(
 
     monkeypatch.setenv("ANTIGRAVITY_CONVERSATION_ID", "orch-tree-1")
     exp = svc.spawn("domain-expert", "Own domain")["agent"]["conversation_id"]
-    leaf = svc.spawn("impl", "Implement fix", parent=exp)["agent"]["conversation_id"]
+    leaf = svc.spawn("build", "Implement fix", parent=exp)["agent"]["conversation_id"]
 
     # stop --tree cancels and marks paused
     stopped = svc.stop(exp[:8], tree=True)

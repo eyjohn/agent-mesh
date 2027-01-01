@@ -10,9 +10,9 @@ State lives per workspace in `.agent-mesh/` (gitignored), indexed by `conversati
 
 ## Patterns & Roles
 
-- **2-tier (`supervisor`):** persistent `supervisor` → task-bound `research`, `impl`, `review`.
-- **3-tier (`domain-mesh`):** persistent `orchestrator` ↔ peer-mesh `domain-expert`s → strict-tree leaves (`research`, `impl`, `review`).
-- **Default models:** `orchestrator`/`supervisor`/`domain-expert` → `gemini-4-neon-medium`; `research`/`impl` → `gemini-helium-medium`; `review` → `claude-opus-5-5-high`.
+- **2-tier (`supervisor`):** persistent `supervisor` → task-bound `research`, `build`, `review`.
+- **3-tier (`domain-mesh`):** persistent `orchestrator` ↔ peer-mesh `domain-expert`s → strict-tree leaves (`research`, `build`, `review`).
+- **Default models:** `supervisor`/`domain-expert` → `gemini-4-neon-medium`; `orchestrator`/`research`/`build` → `gemini-helium-medium`; `review` → `claude-opus-5-5-high`.
 
 ## Commands
 
@@ -21,7 +21,7 @@ State lives per workspace in `.agent-mesh/` (gitignored), indexed by `conversati
 ```bash
 # Spawn worker (blocks until turn finishes; auto-records caller as root on first spawn)
 agent-mesh spawn research "Inspect token refresh and cite files"
-agent-mesh spawn impl --title "Fix refresh race" "Apply plan in ..."
+agent-mesh spawn build --title "Fix refresh race" "Apply plan in ..."
 agent-mesh spawn review "Critique diff and assumptions"        # isolated Opus review
 agent-mesh spawn domain-expert --title "Auth" "Own auth flow"  # 3-tier expert
 
@@ -42,7 +42,7 @@ Useful flags on `spawn`/`send`: `--model <id>`, `--title <t>`, `--workspace <dir
 ## Rules
 
 - **Comms:** `domain-expert`s may `send` to peers; only a leaf's `parent` may `send` to it; children use `send parent` for non-blocking `--system` updates.
-- **Soft non-mutating:** non-`impl` roles avoid persisting/committing repo edits; temporary setup/config or scratch checks to validate findings are fine.
+- **Soft non-mutating:** non-`build` roles avoid persisting/committing repo edits; temporary setup/config or scratch checks to validate findings are fine.
 - **Artifacts:** persistent roles (`orchestrator`, `supervisor`, `domain-expert`) maintain concise docs/artifacts as decisions evolve; `.agent-mesh/` tracks identity/state only.
 - **Cleanup:** `close` finished task-bound convos (use `--tree` on a `domain-expert` to close its leaves too).
 - **Quota expiry:** pre-flight and runtime quota exhaustion auto-cancel the run and exit `3` with model + reset time.

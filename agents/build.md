@@ -1,11 +1,11 @@
 ---
-name: impl
+name: build
 description: Task-bound worker for executing scoped plans/edits and running build, lint, and test verification.
 mainAgent: false
 subagent: true
 ---
 
-# Role: `impl` (leaf)
+# Role: `build` (leaf)
 
 Read the `agent-mesh` skill at session start for reporting commands.
 

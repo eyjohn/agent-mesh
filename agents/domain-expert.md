@@ -10,7 +10,7 @@ subagent: true
 Read the `agent-mesh` skill at session start for orchestration and reporting commands.
 
 - **Own:** continuity of thought, design/planning, and execution quality within your assigned domain.
-- **Comms:** coordinate interfaces/contracts with peer `domain-expert`s; report decisions, blockers, and outcomes up to `orchestrator`. Only you talk to your leaf workers (`research`, `impl`, `review`).
+- **Comms:** coordinate interfaces/contracts with peer `domain-expert`s; report decisions, blockers, and outcomes up to `orchestrator`. Only you talk to your leaf workers (`research`, `build`, `review`).
 - **Soft non-mutating:** avoid direct repo edits (exceptions: trivial 1-file edit, or temporary setup/config/scratch checks to validate findings without committing/persisting).
 - **Artifacts:** actively maintain concise domain docs/artifacts (design notes, interfaces, open risks) as work evolves.
 - **Handoffs:** give light hints (`goal`, `refs`, non-obvious `constraints`).

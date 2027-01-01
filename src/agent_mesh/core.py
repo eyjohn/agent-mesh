@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from agent_mesh.config import LEAF_ROLES, PERSISTENT_ROLES, ROLES, MeshConfig
+from agent_mesh.config import LEAF_ROLES, PERSISTENT_ROLES, ROLE_LABELS, ROLES, MeshConfig
 from agent_mesh.ctl import (
     AgentCtl,
     CtlError,
@@ -43,13 +43,16 @@ def _short_summary(prompt: str) -> str:
 
 
 def _format_title(role: str, title: str | None, prompt: str) -> str:
+    label = ROLE_LABELS.get(role, role)
     explicit = (title or "").strip()
     if explicit:
-        return f"[mesh:{role}] {explicit}"
+        if explicit.lower() in (role.lower(), label.lower()):
+            return f"[{label}]"
+        return f"[{label}] {explicit}"
     summary = _short_summary(prompt)
     if summary:
-        return f"[mesh:{role}] {summary}"
-    return f"[mesh:{role}]"
+        return f"[{label}] {summary}"
+    return f"[{label}]"
 
 
 def _build_mesh_context(role: str, parent_conv_id: str | None) -> str:

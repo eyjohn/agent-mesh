@@ -13,11 +13,19 @@ ROLES: tuple[str, ...] = (
     "supervisor",
     "domain-expert",
     "research",
-    "impl",
+    "build",
     "review",
 )
-LEAF_ROLES: tuple[str, ...] = ("research", "impl", "review")
+LEAF_ROLES: tuple[str, ...] = ("research", "build", "review")
 PERSISTENT_ROLES: tuple[str, ...] = ("orchestrator", "supervisor", "domain-expert")
+ROLE_LABELS: dict[str, str] = {
+    "orchestrator": "orch",
+    "supervisor": "super",
+    "domain-expert": "expert",
+    "research": "research",
+    "build": "build",
+    "review": "review",
+}
 STATUSES: tuple[str, ...] = (
     "idle",
     "running",
@@ -28,11 +36,11 @@ STATUSES: tuple[str, ...] = (
 )
 
 DEFAULT_MODELS: dict[str, str] = {
-    "orchestrator": "gemini-4-neon-medium",
+    "orchestrator": "gemini-helium-medium",
     "supervisor": "gemini-4-neon-medium",
     "domain-expert": "gemini-4-neon-medium",
     "research": "gemini-helium-medium",
-    "impl": "gemini-helium-medium",
+    "build": "gemini-helium-medium",
     "review": "claude-opus-5-5-high",
 }
 
