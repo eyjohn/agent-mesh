@@ -7,6 +7,9 @@ license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = []
 
+[project.scripts]
+agent-mesh = "agent_mesh.cli:main"
+
 [project.optional-dependencies]
 dev = [
   "mypy>=1.11",
