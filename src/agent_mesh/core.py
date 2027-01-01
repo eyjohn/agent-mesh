@@ -207,7 +207,9 @@ class MeshService:
         if not prompt.strip() and not attach:
             raise ValidationError("Prompt or attachment is required for spawn")
 
-        caller_input = _caller_id_from_env(parent)
+        is_root_role = role in ("orchestrator", "supervisor")
+        explicit_parent = parent is not None and bool(parent.strip())
+        caller_input = _caller_id_from_env(parent) if (explicit_parent or not is_root_role) else None
         caller_rec = self._try_resolve_caller(caller_input)
         auto_root_rec: AgentRecord | None = None
         parent_conv_id: str | None = None

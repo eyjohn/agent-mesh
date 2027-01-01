@@ -495,9 +495,13 @@ def test_spawn_blocking_midflight_persistence_and_topology(
     assert ctl.calls[-1][1]["title"] == "[expert] Auth"
     assert ctl.calls[-1][1]["model"] == DEFAULT_MODELS["domain-expert"]
 
-    svc.spawn("orchestrator", "Coordinate", parent="root-orch-9999", title="Orchestrator")
+    # Spawning root role (orchestrator) from unregistered launcher does NOT create phantom supervisor
+    monkeypatch.setenv("ANTIGRAVITY_CONVERSATION_ID", "launcher-conv-0000")
+    orch_spawn = svc.spawn("orchestrator", "Coordinate", title="Orchestrator")
     assert ctl.calls[-1][1]["title"] == "[orch]"
     assert ctl.calls[-1][1]["model"] == "gemini-helium-medium"
+    assert orch_spawn["agent"]["parent"] is None
+    assert reg.get("launcher-conv-0000") is None
 
 
 def test_send_child_to_parent_nonblocking_vs_parent_to_child_and_peer_blocking(
