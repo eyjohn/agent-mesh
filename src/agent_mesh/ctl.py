@@ -334,7 +334,7 @@ class AgentCtl:
         for path in attach:
             cmd.extend(["--attach", path])
         if wait:
-            cmd.extend(["--wait", "--no-tools", "--cancel-on-interrupt"])
+            cmd.extend(["--wait", "--no-tools", "--cancel-on-interrupt", "--fully-idle"])
         elif cancel_on_interrupt:
             cmd.append("--cancel-on-interrupt")
         if timeout is not None and timeout > 0:
@@ -370,7 +370,7 @@ class AgentCtl:
         for path in attach:
             cmd.extend(["--attach", path])
         if wait:
-            cmd.extend(["--wait", "--no-tools", "--cancel-on-interrupt"])
+            cmd.extend(["--wait", "--no-tools", "--cancel-on-interrupt", "--fully-idle"])
         elif cancel_on_interrupt:
             cmd.append("--cancel-on-interrupt")
         if timeout is not None and timeout > 0:
@@ -409,7 +409,7 @@ class AgentCtl:
         if title:
             cmd.extend(["--title", title])
         if wait:
-            cmd.extend(["--wait", "--no-tools", "--cancel-on-interrupt"])
+            cmd.extend(["--wait", "--no-tools", "--cancel-on-interrupt", "--fully-idle"])
         elif cancel_on_interrupt:
             cmd.append("--cancel-on-interrupt")
         if timeout is not None and timeout > 0:
@@ -439,7 +439,7 @@ class AgentCtl:
         cancel_on_interrupt: bool = True,
     ) -> CtlResult:
         cmd = self._base_cmd("watch")
-        cmd.append("--no-tools")
+        cmd.extend(["--no-tools", "--fully-idle"])
         if cancel_on_interrupt:
             cmd.append("--cancel-on-interrupt")
         if timeout is not None and timeout > 0:
