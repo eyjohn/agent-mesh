@@ -47,4 +47,4 @@ Useful flags on `spawn`/`send`: `--model <id>` (on `send`, switches target's mod
 - **Artifacts:** persistent roles (`orchestrator`, `supervisor`, `domain-expert`) maintain concise docs/artifacts as decisions evolve; `.agent-mesh/` tracks identity/state only.
 - **State hygiene:** ensure `.agent-mesh/` is listed in `.gitignore` in git repos (local conversation state is per-host/user, not shared).
 - **Cleanup:** `close` finished task-bound convos (use `--tree` on a `domain-expert` to close its leaves too).
-- **Quota expiry:** pre-flight and runtime quota exhaustion auto-cancel the run and exit `3` with model + reset time. When a model is low or out of quota, prompt the user to ask whether to switch models on the next `agent-mesh send <conv_id> --model <fallback>` (preserves conversation context) or wait for reset.
+- **Quota expiry:** pre-flight and runtime quota exhaustion auto-cancel the run and exit `3` with model + reset time. On quota hit (or low quota), ask the user whether to explicitly switch to a different model on the next `agent-mesh send <conv_id> --model <model>` (preserves conversation context) or wait for reset.
