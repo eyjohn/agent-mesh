@@ -7,6 +7,10 @@ Supports two patterns:
 1. **`supervisor` (2-tier):** Persistent `supervisor` handling user comms, planning, and design; task-bound `research`, `build`, and adversarial `review` workers.
 2. **`domain-mesh` (3-tier):** Persistent `orchestrator` managing user comms and routing; persistent `domain-expert` agents (peer mesh enabled) owning design/planning per domain; task-bound leaf workers owned strictly by their parent expert.
 
+## Requirements
+
+Requires the [`agent-ctl`](https://github.com/eyjohn/agent-ctl) Go binary installed on `PATH` (override via `agent_ctl_bin` in config).
+
 ## Install
 
 ```bash
