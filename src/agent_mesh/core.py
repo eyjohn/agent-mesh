@@ -180,9 +180,9 @@ class MeshService:
         text = result.text or extract_error_text(result)
         return status, result.exit_code, text
 
-    def _cancel_best_effort(self, conversation_id: str) -> None:
+    def _cancel_best_effort(self, conversation_id: str, *, tree: bool = False) -> None:
         try:
-            self.ctl.cancel(conversation_id)
+            self.ctl.cancel(conversation_id, tree=tree)
         except CtlError as exc:
             if not _is_not_running_error(exc):
                 raise
@@ -436,6 +436,7 @@ class MeshService:
         prompt: str = "",
         *,
         from_conv: str | None = None,
+        model: str | None = None,
         title: str | None = None,
         attach: Sequence[str] = (),
         user: bool = False,
@@ -489,11 +490,14 @@ class MeshService:
         if caller is not None and not force:
             self._enforce_send_topology(caller, target_rec)
 
-        if not force and target_rec.model:
-            self._preflight_quota(target_rec.model)
+        model_override = model.strip() if model and model.strip() else None
+        effective_model = model_override or target_rec.model
 
-        use_user_turn = bool(user or attach)
-        send_model = target_rec.model or None
+        if not force and effective_model:
+            self._preflight_quota(effective_model)
+
+        use_user_turn = bool(user or attach or model_override)
+        send_model = effective_model or None
         sender_label = (
             f"{caller.role}:{caller.conversation_id[:8]}"
             if caller is not None
@@ -509,6 +513,8 @@ class MeshService:
                     f"Active conversation {target_rec.conversation_id!r} not found"
                 )
             stored.status = "running"
+            if model_override:
+                stored.model = model_override
             stored.updated_at = utc_now_iso()
             running_rec = AgentRecord.from_dict(stored.to_dict())
 
@@ -566,7 +572,7 @@ class MeshService:
         try:
             final_status, exit_code, text = self._handle_wait_outcome(
                 conv_id=target_rec.conversation_id,
-                model=target_rec.model,
+                model=effective_model,
                 result=ctl_res,
                 exc=wait_exc,
             )
@@ -724,7 +730,7 @@ class MeshService:
     def stop(self, target: str, *, tree: bool = False) -> dict[str, Any]:
         targets = self._collect_targets(target, tree=tree)
         for t in targets:
-            self._cancel_best_effort(t.conversation_id)
+            self._cancel_best_effort(t.conversation_id, tree=tree)
 
         target_ids = [t.conversation_id for t in targets]
         updated: list[dict[str, Any]] = []
@@ -741,7 +747,7 @@ class MeshService:
     def close(self, target: str, *, tree: bool = False) -> dict[str, Any]:
         targets = self._collect_targets(target, tree=tree)
         for t in targets:
-            self._cancel_best_effort(t.conversation_id)
+            self._cancel_best_effort(t.conversation_id, tree=tree)
             self.ctl.archive(t.conversation_id)
 
         target_ids = [t.conversation_id for t in targets]

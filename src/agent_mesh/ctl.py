@@ -481,8 +481,10 @@ class AgentCtl:
         rc, parsed, _ = self._run_json(cmd)
         return CtlResult(conversation_id=conversation_id, text="", exit_code=rc, raw=parsed)
 
-    def cancel(self, conversation_id: str) -> CtlResult:
+    def cancel(self, conversation_id: str, *, tree: bool = False) -> CtlResult:
         cmd = self._base_cmd("cancel")
+        if tree:
+            cmd.append("--tree")
         cmd.append(conversation_id)
         rc, parsed, _ = self._run_json(cmd)
         return CtlResult(conversation_id=conversation_id, text="", exit_code=rc, raw=parsed)

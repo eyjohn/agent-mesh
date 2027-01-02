@@ -243,8 +243,8 @@ class FakeCtl(AgentCtl):
         self.calls.append(("archive", {"conversation_id": conversation_id}))
         return CtlResult(conversation_id=conversation_id, text="", exit_code=0, raw={})
 
-    def cancel(self, conversation_id: str) -> CtlResult:
-        self.calls.append(("cancel", {"conversation_id": conversation_id}))
+    def cancel(self, conversation_id: str, *, tree: bool = False) -> CtlResult:
+        self.calls.append(("cancel", {"conversation_id": conversation_id, "tree": tree}))
         return CtlResult(conversation_id=conversation_id, text="", exit_code=0, raw={})
 
     def rename(self, conversation_id: str, title: str) -> CtlResult:
@@ -589,6 +589,19 @@ def test_send_child_to_parent_nonblocking_vs_parent_to_child_and_peer_blocking(
     assert ctl.calls[-1][1]["cancel_on_interrupt"] is True
     assert reg.resolve(auth_leaf).status == "idle"
 
+    # 8. --model on send switches model via user turn and updates registry
+    r_sw = svc.send(
+        auth_leaf[:8],
+        "Switch to Pro",
+        from_conv=auth_exp,
+        model="gemini-4-neon-medium",
+    )
+    assert r_sw["mode"] == "user"
+    assert r_sw["agent"]["model"] == "gemini-4-neon-medium"
+    assert ctl.calls[-1][0] == "send_message"
+    assert ctl.calls[-1][1]["model"] == "gemini-4-neon-medium"
+    assert reg.resolve(auth_leaf).model == "gemini-4-neon-medium"
+
 
 def test_stop_tree_close_tree_and_status_sync(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -599,9 +612,11 @@ def test_stop_tree_close_tree_and_status_sync(
     exp = svc.spawn("domain-expert", "Own domain")["agent"]["conversation_id"]
     leaf = svc.spawn("build", "Implement fix", parent=exp)["agent"]["conversation_id"]
 
-    # stop --tree cancels and marks paused
+    # stop --tree cancels with tree=True and marks paused
     stopped = svc.stop(exp[:8], tree=True)
     assert {r["conversation_id"] for r in stopped["stopped"]} == {leaf, exp}
+    cancel_calls = [c[1] for c in ctl.calls if c[0] == "cancel"]
+    assert all(c["tree"] is True for c in cancel_calls)
     assert reg.resolve(leaf).status == "paused"
     assert reg.resolve(exp).status == "paused"
 

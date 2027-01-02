@@ -63,6 +63,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_send.add_argument("target")
     p_send.add_argument("prompt", nargs="?", default=None)
     p_send.add_argument("--from", dest="from_conv", default=None)
+    p_send.add_argument("--model", default=None, help="Switch target conversation model (uses user turn)")
     p_send.add_argument("--title", default=None)
     p_send.add_argument("--attach", action="append", default=[])
     p_send.add_argument("--user", action="store_true", help="Send as user turn instead of system message")
@@ -132,6 +133,7 @@ def run_cli(argv: list[str] | None = None, service: MeshService | None = None) -
                 ns.target,
                 prompt,
                 from_conv=ns.from_conv,
+                model=ns.model,
                 title=ns.title,
                 attach=ns.attach,
                 user=ns.user,
